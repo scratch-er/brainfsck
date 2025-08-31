@@ -11,7 +11,7 @@ class RandomDelaySpec extends AnyFlatSpec with ChiselSim {
     private val N_ITERATIONS = 65536
 
     "RandomDelay" should "have the same input and output sequence" in {
-        simulate (new RandomDelay(16, false, false)) { dut =>
+        simulate (new RandomDelay(16, true, true)) { dut =>
             val rng = new Random
             val writeSeq = ArrayBuffer.empty[Int]
             val readSeq  = ArrayBuffer.empty[Int]
