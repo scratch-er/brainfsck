@@ -9,17 +9,19 @@ import scala.util.Random
 import scala.collection.mutable.ArrayBuffer
 
 class PassthroughBufferTest extends Module {
-    val writePort = IO(Flipped(Decoupled(UInt(16.W))))
-    val readPort  = IO(Decoupled(UInt(16.W)))
+    val io = IO(new Bundle {
+        val writePort = Flipped(Decoupled(UInt(16.W)))
+        val readPort  = Decoupled(UInt(16.W))
+    })
 
     val inputDelay  = Module(new RandomDelay(16, true, true))
     val buffer      = Module(new PassthroughBuffer(16))
     val outputDelay = Module(new RandomDelay(16, true, true))
 
-    inputDelay.writePort  <> writePort
-    inputDelay.readPort   <> buffer.writePort
-    outputDelay.writePort <> buffer.readPort
-    outputDelay.readPort  <> readPort
+    inputDelay.io.writePort  <> io.writePort
+    inputDelay.io.readPort   <> buffer.io.writePort
+    outputDelay.io.writePort <> buffer.io.readPort
+    outputDelay.io.readPort  <> io.readPort
 }
 
 class PassthroughBufferSpec extends AnyFlatSpec with ChiselSim {
@@ -34,18 +36,18 @@ class PassthroughBufferSpec extends AnyFlatSpec with ChiselSim {
             var inputValid = false
             for (i <- 1 to N_ITERATIONS) {
                 val outputReady = rng.nextBoolean
-                dut.readPort.ready.poke(outputReady.B)
-                val outputValid = dut.readPort.valid.peekBoolean
-                val outputData  = dut.readPort.bits.peek.litValue.toInt
+                dut.io.readPort.ready.poke(outputReady.B)
+                val outputValid = dut.io.readPort.valid.peekBoolean
+                val outputData  = dut.io.readPort.bits.peek.litValue.toInt
                 dut.clock.step()
                 // attempt to read
-                val inputReady = dut.writePort.ready.peekBoolean
+                val inputReady = dut.io.writePort.ready.peekBoolean
                 if (outputValid && outputReady) {
                     readSeq.append(outputData)
                 }
                 // attempt to write
-                dut.writePort.bits.poke(writeValue.U)
-                dut.writePort.valid.poke(inputValid.B)
+                dut.io.writePort.bits.poke(writeValue.U)
+                dut.io.writePort.valid.poke(inputValid.B)
                 if (inputValid && inputReady) {
                     writeSeq.append(writeValue)
                 }

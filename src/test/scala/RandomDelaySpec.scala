@@ -19,18 +19,18 @@ class RandomDelaySpec extends AnyFlatSpec with ChiselSim {
             var inputValid = false
             for (i <- 1 to N_ITERATIONS) {
                 val outputReady = rng.nextBoolean
-                dut.readPort.ready.poke(outputReady.B)
-                val outputValid = dut.readPort.valid.peekBoolean
-                val outputData  = dut.readPort.bits.peek.litValue.toInt
+                dut.io.readPort.ready.poke(outputReady.B)
+                val outputValid = dut.io.readPort.valid.peekBoolean
+                val outputData  = dut.io.readPort.bits.peek.litValue.toInt
                 dut.clock.step()
                 // attempt to read
-                val inputReady = dut.writePort.ready.peekBoolean
+                val inputReady = dut.io.writePort.ready.peekBoolean
                 if (outputValid && outputReady) {
                     readSeq.append(outputData)
                 }
                 // attempt to write
-                dut.writePort.bits.poke(writeValue.U)
-                dut.writePort.valid.poke(inputValid.B)
+                dut.io.writePort.bits.poke(writeValue.U)
+                dut.io.writePort.valid.poke(inputValid.B)
                 if (inputValid && inputReady) {
                     writeSeq.append(writeValue)
                 }

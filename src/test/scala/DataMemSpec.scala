@@ -38,25 +38,25 @@ class DataMemSpec extends AnyFlatSpec with ChiselSim {
             for (i <- 1 to N_ITERATIONS) {
                 val operation = randomOperation
                 val writeValue = randomData
-                dut.writeValue.poke(writeValue)
+                dut.io.writeValue.poke(writeValue)
                 if (operation == SHIFT_LEFT) {
                     shadowPtr = (shadowPtr + CAPACITY - 1) % CAPACITY
-                    dut.shiftLeft.poke(true.B)
-                    dut.shiftRight.poke(false.B)
-                    dut.writeEnable.poke(false.B)
+                    dut.io.shiftLeft.poke(true.B)
+                    dut.io.shiftRight.poke(false.B)
+                    dut.io.writeEnable.poke(false.B)
                 } else if (operation == SHIFT_RIGHT) {
                     shadowPtr = (shadowPtr + CAPACITY + 1) % CAPACITY
-                    dut.shiftLeft.poke(false.B)
-                    dut.shiftRight.poke(true.B)
-                    dut.writeEnable.poke(false.B)
+                    dut.io.shiftLeft.poke(false.B)
+                    dut.io.shiftRight.poke(true.B)
+                    dut.io.writeEnable.poke(false.B)
                 } else if (operation == MEM_WRITE) {
                     shadowBuffer(shadowPtr) = writeValue
-                    dut.shiftLeft.poke(false.B)
-                    dut.shiftRight.poke(false.B)
-                    dut.writeEnable.poke(true.B)
+                    dut.io.shiftLeft.poke(false.B)
+                    dut.io.shiftRight.poke(false.B)
+                    dut.io.writeEnable.poke(true.B)
                 }
                 dut.clock.step(1)
-                dut.readValue.expect(
+                dut.io.readValue.expect(
                     shadowBuffer(shadowPtr),
                     s"Test failed on step ${i}: lastOperation=${operation}, ptr=${shadowPtr}."
                 )
