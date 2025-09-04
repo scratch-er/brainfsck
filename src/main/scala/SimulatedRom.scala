@@ -6,7 +6,7 @@ import scala.io.Source
 import java.nio.file.{Files, Paths}
 import scala.util.{Try, Using}
 
-class RomPorts(addrWidth: Int) extends Bundle {
+class RomPort(addrWidth: Int) extends Bundle {
     val ce = Input(Bool())
     val addr = Input(UInt(addrWidth.W))
     val data = Output(BrainfsckInstr())
@@ -38,7 +38,7 @@ object SimulatedRom {
 }
 
 class SimulatedRom(pcWidth: Int, fileName:String) extends Module {
-    val io = IO(new RomPorts(pcWidth))
+    val io = IO(new RomPort(pcWidth))
 
     private val content = VecInit(SimulatedRom.fileToInstrSeq(fileName))
 

@@ -3,7 +3,7 @@ package brainfsck
 import chisel3._
 import chisel3.util._
 
-class DataMemPorts extends Bundle {
+class DataMemPort extends Bundle {
     val readValue   = Output(UInt(8.W))
     val writeEnable = Input(Bool())
     val shiftLeft   = Input(Bool())
@@ -12,7 +12,7 @@ class DataMemPorts extends Bundle {
 }
 
 class DataMem(capacity: Int) extends Module {
-    val io = IO(new DataMemPorts)
+    val io = IO(new DataMemPort)
     private val regs = Vector.fill(capacity)(RegInit(0.U(8.W)))
 
     private val regsShiftLeft  = regs.slice(1, capacity) ++ Vector(regs(0))

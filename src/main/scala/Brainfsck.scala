@@ -27,10 +27,10 @@ class DecodedBrainfsckInstr extends Bundle {
 
 class Brainfsck(pcWidth: Int) extends Module {
     val io = IO(new Bundle {
-        val memPort = Flipped(new DataMemPorts)
+        val memPort = Flipped(new DataMemPort)
         val inputPort = Flipped(Decoupled(UInt(8.W)))
         val outputPort = Decoupled(UInt(8.W))
-        val romPort = Flipped(new RomPorts(pcWidth))
+        val romPort = Flipped(new RomPort(pcWidth))
     })
 
     private val decodedInstr = UIntToOH(io.romPort.data.asUInt).asTypeOf(new DecodedBrainfsckInstr)
