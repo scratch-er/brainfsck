@@ -10,8 +10,8 @@ class NvboardTop extends Module {
     })
 
     private val mem = Module(new DataMem(8))
-    private val rom = Module(new SimulatedRom(8, "src/main/bf/tolower.bf"))
-    private val core = Module(new Brainfsck(8))
+    private val rom = Module(new SimulatedRom(10, "src/main/bf/repeat.bf"))
+    private val core = Module(new Brainfsck(10))
     private val uartRx = Module(new UartRx)
     private val uartTx = Module(new UartTx)
     private val inputBuffer = Module(new PassthroughBuffer(8))
