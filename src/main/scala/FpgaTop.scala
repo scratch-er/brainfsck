@@ -5,21 +5,27 @@ import circt.stage.ChiselStage
 
 class FpgaTop extends Module {
     val io = IO(new Bundle {
+        val rx = Input(UInt(1.W))
         val tx = Output(UInt(1.W))
         val romPort = Flipped(new RomPort(8))
     })
 
-    private val outputBuffer = Module(new PassthroughBuffer(8))
     private val mem = Module(new DataMem(8))
     private val core = Module(new Brainfsck(8))
+    private val uartRx = Module(new UartRx)
     private val uartTx = Module(new UartTx)
+    private val inputBuffer = Module(new PassthroughBuffer(8))
+    private val outputBuffer = Module(new PassthroughBuffer(8))
 
     core.io.memPort <> mem.io
     core.io.romPort <> io.romPort
+    core.io.inputPort <> inputBuffer.io.readPort
     core.io.outputPort <> outputBuffer.io.writePort
-    core.io.inputPort.valid := false.B
-    core.io.inputPort.bits := 0.U(8.W)
+    inputBuffer.io.writePort <> uartRx.io.dataPort
     outputBuffer.io.readPort <> uartTx.io.dataPort
+    uartRx.io.ce := true.B
+    uartTx.io.ce := true.B
+    uartRx.io.rx := io.rx
     io.tx := uartTx.io.tx
 }
 
