@@ -7,15 +7,21 @@ class FpgaTop extends Module {
     val io = IO(new Bundle {
         val rx = Input(UInt(1.W))
         val tx = Output(UInt(1.W))
-        val romPort = Flipped(new RomPort(8))
+        val romPort = Flipped(new RomPort(10))
     })
 
-    private val mem = Module(new DataMem(8))
-    private val core = Module(new Brainfsck(8))
+    private val mem = Module(new DataMem(16))
+    private val core = Module(new Brainfsck(10))
     private val uartRx = Module(new UartRx)
     private val uartTx = Module(new UartTx)
-    private val inputBuffer = Module(new PassthroughBuffer(8))
-    private val outputBuffer = Module(new PassthroughBuffer(8))
+    private val inputBuffer = Module(new CrossBuffer(8))
+    private val outputBuffer = Module(new CrossBuffer(8))
+
+    private val uartClkDiv = 194.U(8.W)
+    private val uartCounter = RegInit(uartClkDiv)
+    private val uartCe = RegInit(false.B)
+    uartCounter := Mux(uartCounter>=uartClkDiv, 0.U, uartCounter+1.U)
+    uartCe := Mux(uartCounter>=uartClkDiv, true.B, false.B)
 
     core.io.memPort <> mem.io
     core.io.romPort <> io.romPort
@@ -23,8 +29,12 @@ class FpgaTop extends Module {
     core.io.outputPort <> outputBuffer.io.writePort
     inputBuffer.io.writePort <> uartRx.io.dataPort
     outputBuffer.io.readPort <> uartTx.io.dataPort
-    uartRx.io.ce := true.B
-    uartTx.io.ce := true.B
+    inputBuffer.io.writeCe := uartCe
+    inputBuffer.io.readCe := true.B
+    outputBuffer.io.writeCe := true.B
+    outputBuffer.io.readCe := uartCe
+    uartRx.io.ce := uartCe
+    uartTx.io.ce := uartCe
     uartRx.io.rx := io.rx
     io.tx := uartTx.io.tx
 }
@@ -49,5 +59,5 @@ object FpgaTop extends App {
     )
 
     ChiselStage.emitSystemVerilogFile(new FpgaTop, chiselStageArgs, firtoolOptions)
-    MiFile.emitMiFile(SimulatedRom.fileToInstrSeq("src/main/bf/hello.bf"), "target/src/main/mi/hello.mi")
+    MiFile.emitMiFile(SimulatedRom.fileToInstrSeq("src/main/bf/repeat.bf"), "target/src/main/mi/repeat.mi")
 }
